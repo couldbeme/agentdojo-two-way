@@ -38,6 +38,10 @@ uv run python scripts/make_tables.py
 - `results/`: per-pipeline tables, model-pair counts, coverage, leaderboard check
 - `tests/`: unit tests, including a check that reproduces the numbers reported in #2605
 
+## Contact
+
+Alexandra Zhuravlyova, alexa.zhuravl@gmail.com
+
 ## Credits and licence
 
 The AgentDojo runs are by the AgentDojo authors (ETH Zurich SPY Lab), released under the MIT licence. The estimators follow Cameron, Gelbach and Miller (2011, JBES) and Owen (2007, AoAS). Code in this repository is MIT-licensed; see [LICENSE](LICENSE). Analysis written with Claude Code; every number comes from the scripts here.
