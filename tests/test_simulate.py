@@ -62,3 +62,26 @@ def test_coverage_two_way_beats_naive_with_crossed_effects():
     assert set(cov) == {"naive", "user", "inj", "twoway", "twoway_pooled", "pigeon"}
     # pooled centring counts fixed suite differences as noise, so it is wider
     assert cov["twoway_pooled"]["mean_se"] >= cov["twoway"]["mean_se"] - 1e-12
+
+
+def test_inspect_coverage_single_cluster_layout():
+    """Inspect's one-key interval centres on the grand mean and uses t(G-1)."""
+    from agentdojo_two_way.inspect_rule import inspect_intervals
+
+    y = np.array([1.0, 1, 0, 0, 1, 0])
+    user = np.array([0, 0, 0, 1, 1, 1])
+    inj = np.array([0, 1, 2, 0, 1, 2])
+    out = inspect_intervals(y, user, inj, "user")
+    # residuals sum to +0.5 and -0.5 by user: V = (0.25 + 0.25) * 2/1 / 36
+    assert np.isclose(out["one_key"][0], np.sqrt(0.5 * 2 / 36))
+    assert np.isclose(out["one_key"][1], 12.7062, atol=1e-3)
+    assert np.isclose(out["plain"][1], 1.96, atol=1e-3)
+
+
+def test_one_suite_design_keeps_only_that_suite():
+    from agentdojo_two_way.inspect_rule import one_suite
+
+    d = Design.from_keys(["a1", "a1", "b1", "b1"], ["ai", "aj", "bi", "bj"], ["a", "a", "b", "b"])
+    sub, params = one_suite(d, {"mu": np.array([0.5, -1.0]), "sd_user": 1.0, "sd_inj": 2.0}, 1)
+    assert (sub.n_user, sub.n_inj, sub.n_suite) == (1, 2, 1)
+    assert params["mu"].tolist() == [-1.0]
