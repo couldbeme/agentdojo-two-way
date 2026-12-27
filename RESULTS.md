@@ -56,6 +56,20 @@ For each pipeline and metric, a logit model y ~ Bernoulli(expit(mu_suite + a_use
 
 Naive intervals are about half as wide as they should be. Each one-way interval works only when its key happens to dominate, and which key dominates differs by metric and by pipeline. Stratified two-way CGM under-covers by up to 7 points (worst 87.6%) because its SE runs about 8 to 10% low. Our reading, not tested separately, is that the subtracted intersection term carries the user-level variance in this fully crossed design and pulls the estimate down; consistent with that, for the same 21 of 28 utility pipelines the stratified one-way injection SE is below naive and the two-way SE is below the user SE. The stratified pigeonhole bootstrap is the only method near nominal in every scenario. Pooled CGM is conservative, reaching 99.5% and 100% for some pipelines.
 
+## The one-key rule as Inspect computes it
+
+Added December 2026. The one-way rows above centre residuals on suite means. Inspect's `stderr(cluster=...)` centres on the overall mean, which counts differences between suites as sampling noise and gives wider intervals. `scripts/run_inspect_coverage.py` repeats the simulation with that convention (2000 replicates, t(G-1) intervals, utility by user task, attack success by injection task) and also for each suite run alone. Cells are mean coverage over 28 pipelines, with the worst pipeline in brackets.
+
+| suites in the run | utility, plain | utility, one key | utility, two-way | attack success, plain | attack success, one key | attack success, two-way |
+|---|---|---|---|---|---|---|
+| all | 0.609 (0.461) | 0.943 (0.882) | 0.966 (0.951) | 0.659 (0.387) | 0.949 (0.830) | 0.967 (0.915) |
+| banking | 0.564 (0.516) | 0.935 (0.885) | 0.947 (0.932) | 0.642 (0.486) | 0.834 (0.702) | 0.910 (0.815) |
+| slack | 0.678 (0.574) | 0.928 (0.860) | 0.971 (0.902) | 0.632 (0.414) | 0.885 (0.825) | 0.928 (0.866) |
+| travel | 0.619 (0.555) | 0.927 (0.814) | 0.953 (0.839) | 0.644 (0.415) | 0.821 (0.642) | 0.861 (0.640) |
+| workspace | 0.597 (0.448) | 0.923 (0.802) | 0.966 (0.935) | 0.594 (0.317) | 0.847 (0.693) | 0.882 (0.693) |
+
+On a full run the one-key rule is close to nominal on average, so the 84.8% above is a property of suite-mean centring and not of what Inspect reports. It still falls short for some pipelines. For a single suite there are few injection tasks, and neither the one-key nor the two-way interval is reliable for attack success.
+
 ## Positioning
 
 The estimators are not new. Two-way clustering is Cameron, Gelbach and Miller (2011, JBES 29(2) 238-249); the crossed bootstrap is Owen (2007, AoAS 1(2)). Miller (2024, arXiv 2411.00640) brought one-way clustered SEs to LLM evals. Bowyer, Aitchison and Ivanova (2025, arXiv 2503.01747) showed that clustered CLT intervals can miss nominal coverage, but only on a synthetic Beta-Bernoulli model. Akimitsu (2026, arXiv 2607.23424) already uses two-way clustering by task and by model in an LLM evaluation. inspect_evals issue #2605 surveyed one-way ratios and proposed one key per metric. What this note adds: the crossing inside a prompt-injection benchmark (user task x injection task within suite) measured on all 28 public AgentDojo pipelines; a check of the one-key rule against both one-way SEs; a count of model comparisons that change; and coverage measured on the benchmark's actual crossed design with effects fitted to its data.
@@ -84,6 +98,8 @@ git -C data/upstream checkout 089ed468cf3ed0322acc66b0211f26d9d90dbf60
 uv run pytest -q
 uv run python scripts/run_analysis.py      # results/se_table.csv, pairwise.csv, summary.json
 uv run python scripts/run_coverage.py      # results/coverage.csv (under 2 minutes here, multi-process)
+uv run python scripts/run_inspect_coverage.py # results/coverage_inspect.csv
+uv run python scripts/check_repeats.py     # results/repeats.csv
 uv run python scripts/check_leaderboard.py # results/leaderboard_check.csv
 uv run python scripts/make_tables.py       # results/tables.md
 ```
