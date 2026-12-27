@@ -66,4 +66,6 @@ The example at the top is one of the 32: Claude 3.5 Sonnet (the June 2024 versio
 
 None of the statistics here is new. Evan Miller made the case for grouped error bars in AI evaluations in [Adding Error Bars to Evals](https://arxiv.org/abs/2411.00640), and [a discussion in the Inspect Evals project](https://github.com/UKGovernmentBEIS/inspect_evals/issues/2605) is looking at which benchmarks need them. My part was to measure what happens on a real benchmark where both the tasks and the attacks repeat.
 
+If you want a second example, [this post by raina-sid](https://raina-sid.github.io/posts/eval-error-bars-outcomes-or-rows.html) finds a related problem in AgentDojo's own analysis notebook, where 97 results were copied into 629 rows. The author also reproduced one of my simulation cases.
+
 The code, the data source and the full tables are in [this repository](README.md), and the technical write-up is in [RESULTS.md](RESULTS.md). I worked on the analysis and the text with Claude Code. If you maintain a benchmark where questions repeat, I would like to hear how you handle it: alexa.zhuravl@gmail.com.
